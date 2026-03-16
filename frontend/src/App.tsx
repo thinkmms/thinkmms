@@ -6,6 +6,8 @@ import Assets from "./pages/Assets";
 import AssetDetail from "./pages/AssetDetail";
 import AssetForm from "./pages/AssetForm";
 import Import from "./pages/Import";
+import WorkspaceOne from "./pages/WorkspaceOne";
+import WorkspaceOneDevice from "./pages/WorkspaceOneDevice";
 import Layout from "./components/Layout";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -33,6 +35,8 @@ export default function App() {
           <Route path="assets/:id" element={<AssetDetail />} />
           <Route path="assets/:id/edit" element={<AssetForm />} />
           <Route path="import" element={<Import />} />
+          <Route path="workspace-one" element={<WorkspaceOne />} />
+          <Route path="workspace-one/:id" element={<WorkspaceOneDevice />} />
         </Route>
       </Routes>
     </BrowserRouter>
