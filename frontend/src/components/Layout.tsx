@@ -1,5 +1,5 @@
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
-import { Monitor, LayoutDashboard, Upload, LogOut } from "lucide-react";
+import { Monitor, LayoutDashboard, Upload, LogOut, Bell } from "lucide-react";
 import { clearToken } from "../lib/auth";
 import { cn } from "../lib/utils";
 
@@ -7,6 +7,7 @@ const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/assets", label: "Assets", icon: Monitor },
   { to: "/import", label: "Import", icon: Upload },
+  { to: "/notifications", label: "Notifications", icon: Bell },
 ];
 
 export default function Layout() {

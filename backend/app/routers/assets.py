@@ -2,12 +2,13 @@ import math
 from datetime import date, timedelta
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import or_, func
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth import get_current_user
 from app.database import get_db
+from app.email_service import send_checkout_notification, send_checkin_notification
 from app.models.asset import Asset, AssetStatus
 from app.models.assignment import AssignmentHistory
 from app.schemas.asset import (
@@ -168,6 +169,7 @@ def delete_asset(
 def checkout_asset(
     asset_id: str,
     data: CheckoutRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     _: str = Depends(get_current_user),
 ):
@@ -190,6 +192,10 @@ def checkout_asset(
     db.add(history)
     db.commit()
     db.refresh(asset)
+
+    background_tasks.add_task(
+        send_checkout_notification, db, asset.asset_tag, data.assigned_to, data.department
+    )
     return asset
 
 
@@ -197,6 +203,7 @@ def checkout_asset(
 def checkin_asset(
     asset_id: str,
     data: CheckinRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     _: str = Depends(get_current_user),
 ):
@@ -204,6 +211,8 @@ def checkin_asset(
     asset = _get_asset_or_404(asset_id, db)
     if asset.status != AssetStatus.active:
         raise HTTPException(status_code=400, detail="Asset is not currently checked out")
+
+    previously_assigned_to = asset.assigned_to
 
     open_assignment = (
         db.query(AssignmentHistory)
@@ -219,4 +228,8 @@ def checkin_asset(
     asset.status = AssetStatus.available
     db.commit()
     db.refresh(asset)
+
+    background_tasks.add_task(
+        send_checkin_notification, db, asset.asset_tag, previously_assigned_to
+    )
     return asset
